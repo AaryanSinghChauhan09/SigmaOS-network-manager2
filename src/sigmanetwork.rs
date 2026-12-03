@@ -1,6 +1,6 @@
 //! SigmaNetwork - Network Configuration Management
 //!
-//! Provides comprehensive network configuration inspired by Linux NetworkManager and BSD networking.
+//! Provides comprehensive network configuration SigmaOS-native component
 //! Supports network interfaces, connections, and DNS configuration.
 
 
