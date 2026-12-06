@@ -3,10 +3,9 @@
 // SigmaOS-native component
 // Provides network connection management
 
-
 extern crate alloc;
 use alloc::collections::BTreeMap;
-use alloc::string::{String, ToString};
+use alloc::string::String;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
@@ -47,12 +46,12 @@ pub enum IPMethod {
 pub enum WiFiSecurity {
     Open,
     WEP,
-    WPA_PSK,
-    WPA_EAP,
-    WPA2_PSK,
-    WPA2_EAP,
-    WPA3_PSK,
-    WPA3_EAP,
+    WpaPsk,
+    WpaEap,
+    Wpa2Psk,
+    Wpa2Eap,
+    Wpa3Psk,
+    Wpa3Eap,
 }
 
 /// IP address
@@ -289,6 +288,12 @@ impl NetworkManager {
     pub fn get_connection_status(&self, id: u32) -> Result<ConnectionState, &'static str> {
         let connection = self.connections.get(&id).ok_or("Connection not found")?;
         Ok(connection.state)
+    }
+}
+
+impl Default for NetworkManager {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

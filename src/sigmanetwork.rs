@@ -3,14 +3,9 @@
 //! Provides comprehensive network configuration SigmaOS-native component
 //! Supports network interfaces, connections, and DNS configuration.
 
-
 extern crate alloc;
 
-use alloc::{
-    collections::BTreeMap,
-    string::{String, ToString},
-    vec::Vec,
-};
+use alloc::{collections::BTreeMap, string::String, vec::Vec};
 
 /// Interface state
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
