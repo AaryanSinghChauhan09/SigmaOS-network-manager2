@@ -268,10 +268,32 @@ impl NetworkManager {
             .and_then(|id| self.connections.get(&id))
     }
 
-    /// Scan WiFi networks
+    /// Scan for visible WiFi networks via cfg80211 (`iw`).
+    ///
+    /// Triggers a scan on each wireless interface and returns the
+    /// deduplicated SSIDs found. Returns an empty list when `iw` is
+    /// unavailable or no interface is wireless.
     pub fn scan_wifi(&self) -> Vec<String> {
-        // Simplified - in real implementation would scan actual networks
-        Vec::new()
+        let mut ssids = Vec::new();
+        for iface in wireless_interfaces() {
+            // Trigger a fresh scan (best-effort), then dump results.
+            let _ = std::process::Command::new("iw")
+                .args(["dev", &iface, "scan"])
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status();
+            if let Ok(out) = std::process::Command::new("iw")
+                .args(["dev", &iface, "scan", "dump"])
+                .output()
+            {
+                for ssid in parse_scan_dump(&String::from_utf8_lossy(&out.stdout)) {
+                    if !ssids.contains(&ssid) {
+                        ssids.push(ssid);
+                    }
+                }
+            }
+        }
+        ssids
     }
 
     /// Get connection list
@@ -315,8 +337,60 @@ pub fn get_network_manager() -> std::sync::MutexGuard<'static, NetworkManager> {
         .expect("NetworkManager lock poisoned")
 }
 
+/// List wireless interface names from `iw dev` output.
+/// Non-wireless interfaces (no `type` line, e.g. `lo`) are skipped.
+fn wireless_interfaces() -> Vec<String> {
+    let Ok(out) = std::process::Command::new("iw").arg("dev").output() else {
+        return Vec::new();
+    };
+    let text = String::from_utf8_lossy(&out.stdout);
+    let mut ifaces = Vec::new();
+    for line in text.lines() {
+        if let Some(rest) = line.trim().strip_prefix("Interface ") {
+            ifaces.push(rest.trim().to_string());
+        }
+    }
+    ifaces
+}
+
+/// Extract unique SSIDs from `iw dev <if> scan dump` output.
+/// Hidden networks (no SSID element) are skipped.
+fn parse_scan_dump(text: &str) -> Vec<String> {
+    let mut ssids = Vec::new();
+    for line in text.lines() {
+        let t = line.trim();
+        if let Some(rest) = t.strip_prefix("SSID: ") {
+            let ssid = rest.trim();
+            if !ssid.is_empty() && !ssids.iter().any(|s| s == ssid) {
+                ssids.push(ssid.to_string());
+            }
+        }
+    }
+    ssids
+}
+
 #[cfg(test)]
 mod tests {
+    use super::{parse_scan_dump, wireless_interfaces};
+
+    #[test]
+    fn aaa_parse_scan_dump_extracts_ssids() {
+        let dump = "BSS aa:bb:cc:dd:ee:ff(on wlan0)\n\tSSID: HomeNet\n\tsignal: -50 dBm\nBSS 11:22:33:44:55:66(on wlan0)\n\tSSID: GuestWiFi\nBSS ff:ee:dd:cc:bb:aa(on wlan0)\n\tSSID: HomeNet\n";
+        let ssids = parse_scan_dump(dump);
+        assert_eq!(ssids, vec!["HomeNet".to_string(), "GuestWiFi".to_string()]);
+    }
+
+    #[test]
+    fn aaa_parse_scan_dump_skips_hidden() {
+        let dump = "BSS aa:bb(on wlan0)\n\tPrivacy: yes\n";
+        assert!(parse_scan_dump(dump).is_empty());
+    }
+
+    #[test]
+    fn aaa_wireless_interfaces_never_panics() {
+        // Environment-dependent: just ensure the call is safe.
+        let _ = wireless_interfaces();
+    }
     use super::*;
 
     #[test]
