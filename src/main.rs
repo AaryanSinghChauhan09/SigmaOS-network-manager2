@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-network-manager2 CLI — live network state via system tools.
 //!
 //!   nm2 devices                  List network devices (nmcli)
