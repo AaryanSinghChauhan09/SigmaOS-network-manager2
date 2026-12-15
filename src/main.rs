@@ -22,9 +22,7 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-network-manager2 <command>\n\
+const USAGE: &str = "usage: sigmaos-network-manager2 <command>\n\
          \n\
          commands:\n\
          \x20 devices\n\
@@ -35,9 +33,16 @@ fn usage() -> ! {
          \x20 up <dev>\n\
          \x20 down <dev>\n\
          \x20 ip <dev>\n\
-         \x20 route"
-    );
+         \x20 route";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn nmcli() -> PathBuf {
@@ -74,7 +79,7 @@ fn run_mut(bin: &PathBuf, args: &[&str]) -> Result<(), String> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() || args[0] == "-h" || args[0] == "--help" {
-        usage();
+        help();
     }
     let n = nmcli();
     let i = ip();
