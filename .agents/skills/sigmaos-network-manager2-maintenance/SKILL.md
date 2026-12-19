@@ -1,6 +1,6 @@
 ---
 name: sigmaos-network-manager2-maintenance
-description: Maintain SigmaOS-network-manager2 (system): Network Manager network manager compatibility layer for SigmaOS
+description: "Maintain SigmaOS-network-manager2 (system): Network Manager network manager compatibility layer for SigmaOS"
 ---
 
 # SigmaOS-network-manager2 Maintenance & Parity Skill
