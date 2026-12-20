@@ -1,4 +1,4 @@
-# AGENTS.md — SigmaOS-abs
+# AGENTS.md — SigmaOS-network-manager2
 
 ## Build & Test
 
