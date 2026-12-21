@@ -7,7 +7,7 @@ description = "Network Manager network manager compatibility layer for SigmaOS"
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-network-manager2"]
 depends_on = []
 
 [maturity]
