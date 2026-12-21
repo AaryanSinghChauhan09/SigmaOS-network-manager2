@@ -4,7 +4,7 @@ Network Manager network manager compatibility layer for SigmaOS
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-network-manager2`
 - **Maturity:** Implemented
 - **Language:** rust
 
