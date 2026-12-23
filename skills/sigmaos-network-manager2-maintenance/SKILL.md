@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-network-manager2` code, tests, manife
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "sigmanetwork" |
+| **Provides** | "sigmaos-network-manager2" |
 | **Depends on** | None declared |
 
 ## 2. Current Status
