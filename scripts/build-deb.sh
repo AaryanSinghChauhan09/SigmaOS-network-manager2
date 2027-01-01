@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: Network Manager network manager compatibility layer for SigmaOS
- Network Manager network manager compatibility layer for SigmaOS
+ SigmaOS component: Network Manager network manager compatibility layer for SigmaOS
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
